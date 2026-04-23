@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - CoinCapital Trade</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #10B981;
+            --primary-foreground: #FFFFFF;
+            --secondary: #F59E0B;
+            --secondary-foreground: #0F1A2E;
+            --background: #0F1A2E;
+            --foreground: #FFFFFF;
+            --card: #1A2A4E;
+            --card-foreground: #FFFFFF;
+            --muted: #2A3A5E;
+            --muted-foreground: #B0B8C8;
+            --border: #2A3A5E;
+            --input: #1A2A4E;
+            --destructive: #EF4444;
+        }
+
+        body {
+            font-family: 'Inter', system-ui, sans-serif;
+            background-color: var(--background);
+            color: var(--foreground);
+        }
+
+        h1, h2, h3, h4, h5, h6 {
+            font-family: 'Playfair Display', serif;
+            font-weight: 700;
+        }
+
+        .container {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 0 1rem;
+        }
+
+        @media (min-width: 640px) {
+            .container {
+                padding: 0 1.5rem;
+            }
+        }
+
+        @media (min-width: 1024px) {
+            .container {
+                padding: 0 2rem;
+            }
+        }
+
+        /* Header */
+        header {
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 40;
+            background: rgba(15, 26, 46, 0.95);
+            backdrop-filter: blur(10px);
+        }
+
+        header .container {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 4rem;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 1.25rem;
+            font-weight: bold;
+        }
+
+        .logo-icon {
+            width: 2.5rem;
+            height: 2.5rem;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border-radius: 0.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.25rem;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .user-info {
+            text-align: right;
+            display: none;
+        }
+
+        @media (min-width: 640px) {
+            .user-info {
+                display: block;
+            }
+        }
+
+        .user-info p {
+            font-size: 0.875rem;
+            color: var(--muted-foreground);
+        }
+
+        .user-info strong {
+            display: block;
+            font-weight: 600;
+        }
+
+        .btn {
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.875rem;
+        }
+
+        .btn-logout {
+            background: transparent;
+            border: 1px solid var(--destructive);
+            color: var(--destructive);
+        }
+
+        .btn-logout:hover {
+            background: rgba(239, 68, 68, 0.1);
+        }
+
+        .btn-primary {
+            background-color: var(--primary);
+            color: var(--primary-foreground);
+        }
+
+        .btn-primary:hover {
+            opacity: 0.9;
+            transform: scale(1.02);
+        }
+
+        .btn-secondary {
+            background-color: var(--secondary);
+            color: var(--secondary-foreground);
+        }
+
+        .btn-secondary:hover {
+            opacity: 0.9;
+            transform: scale(1.02);
+        }
+
+        /* Main Content */
+        main {
+            padding: 2rem 1rem;
+        }
+
+        /* Balance Card */
+        .balance-card {
+            background: var(--card);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            border-radius: 0.5rem;
+            padding: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .balance-header {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            margin-bottom: 1.5rem;
+        }
+
+        .balance-info h1 {
+            font-size: 3rem;
+            margin-bottom: 0.5rem;
+            font-family: 'IBM Plex Mono', monospace;
+            color: var(--primary);
+        }
+
+        .balance-info p {
+            font-size: 0.875rem;
+            color: var(--muted-foreground);
+        }
+
+        .balance-change {
+            text-align: right;
+        }
+
+        .balance-change p {
+            font-size: 1.125rem;
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .balance-change.positive {
+            color: var(--primary);
+        }
+
+        .balance-change.negative {
+            color: var(--destructive);
+        }
+
+        .balance-change .label {
+            font-size: 0.875rem;
+            color: var(--muted-foreground);
+        }
+
+        /* Quick Actions */
+        .quick-actions {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+
+        @media (min-width: 640px) {
+            .quick-actions {
+                grid-template-columns: repeat(4, 1fr);
+            }
+        }
+
+        .quick-actions .btn {
+            padding: 1rem;
+            width: 100%;
+        }
+
+        /* Portfolio Section */
+        .portfolio-section {
+            margin-top: 2rem;
+        }
+
+        .portfolio-section h2 {
+            font-size: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .portfolio-grid {
+            display: grid;
+            gap: 1rem;
+        }
+
+        .portfolio-item {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 0.5rem;
+            padding: 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            transition: all 0.3s;
+        }
+
+        .portfolio-item:hover {
+            border-color: var(--primary);
+        }
+
+        .portfolio-left {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            flex: 1;
+        }
+
+        .portfolio-icon {
+            width: 3rem;
+            height: 3rem;
+            background: rgba(16, 185, 129, 0.1);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: var(--primary);
+        }
+
+        .portfolio-info h3 {
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .portfolio-info p {
+            font-size: 0.875rem;
+            color: var(--muted-foreground);
+        }
+
+        .portfolio-right {
+            text-align: right;
+        }
+
+        .portfolio-value {
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+            font-family: 'IBM Plex Mono', monospace;
+        }
+
+        .portfolio-change {
+            font-size: 0.875rem;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 0.25rem;
+        }
+
+        .portfolio-change.positive {
+            color: var(--primary);
+        }
+
+        .portfolio-change.negative {
+            color: var(--destructive);
+        }
+
+        .empty-portfolio {
+            text-align: center;
+            padding: 3rem;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 0.5rem;
+        }
+
+        .empty-portfolio p {
+            color: var(--muted-foreground);
+            margin-bottom: 1rem;
+        }
+
+        /* Cash Balance */
+        .cash-balance {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 0.5rem;
+            padding: 1.5rem;
+            margin-top: 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .cash-info h3 {
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .cash-info p {
+            font-size: 0.875rem;
+            color: var(--muted-foreground);
+        }
+
+        .cash-amount {
+            font-size: 2rem;
+            font-weight: bold;
+            font-family: 'IBM Plex Mono', monospace;
+            color: var(--primary);
+        }
+
+        /* Footer */
+        footer {
+            border-top: 1px solid var(--border);
+            padding: 2rem 1rem;
+            text-align: center;
+            color: var(--muted-foreground);
+            font-size: 0.875rem;
+            margin-top: 3rem;
+        }
+
+        .loading {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+        }
+
+        .spinner {
+            width: 3rem;
+            height: 3rem;
+            border: 4px solid var(--primary);
+            border-top-color: transparent;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-bottom: 1rem;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <div class="container">
+            <div class="logo">
+                <div class="logo-icon">₿</div>
+                <span>CoinCapital Trade</span>
+            </div>
+            <div class="header-right">
+                <div class="user-info">
+                    <p>Welcome back</p>
+                    <strong id="userName">User</strong>
+                </div>
+                <button class="btn btn-logout" onclick="logout()">🚪 Logout</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container">
+        <div id="loadingContainer" class="loading" style="display: none;">
+            <div class="spinner"></div>
+            <p>Loading your dashboard...</p>
+        </div>
+
+        <div id="dashboardContent" style="display: none;">
+            <!-- Balance Card -->
+            <div class="balance-card">
+                <div class="balance-header">
+                    <div class="balance-info">
+                        <p style="font-size: 0.875rem; color: var(--muted-foreground); margin-bottom: 0.5rem;">Total Balance</p>
+                        <div style="display: flex; align-items: center; gap: 1rem;">
+                            <h1 id="totalBalance">$0.00</h1>
+                            <button onclick="toggleBalance()" style="background: none; border: none; cursor: pointer; padding: 0.5rem; color: var(--muted-foreground); font-size: 1.5rem;">👁️</button>
+                        </div>
+                    </div>
+                    <div class="balance-change positive" id="balanceChange">
+                        <p>+5.00%</p>
+                        <p class="label">Today</p>
+                    </div>
+                </div>
+
+                <!-- Quick Actions -->
+                <div class="quick-actions">
+                    <button class="btn btn-primary">➕ Deposit</button>
+                    <button class="btn btn-primary">📤 Withdraw</button>
+                    <button class="btn btn-secondary">📈 Buy</button>
+                    <button class="btn btn-secondary">📉 Sell</button>
+                </div>
+            </div>
+
+            <!-- Portfolio Section -->
+            <div class="portfolio-section">
+                <h2>Your Portfolio</h2>
+                <div class="portfolio-grid" id="portfolioGrid"></div>
+            </div>
+
+            <!-- Cash Balance -->
+            <div class="cash-balance">
+                <div class="cash-info">
+                    <h3>Cash Balance</h3>
+                    <p>Available to trade</p>
+                </div>
+                <div>
+                    <div class="cash-amount" id="cashAmount">$0.00</div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer>
+        <p>&copy; 2026 CoinCapital Trade. All rights reserved.</p>
+    </footer>
+
+    <script>
+        let balanceVisible = true;
+
+        function toggleBalance() {
+            balanceVisible = !balanceVisible;
+            const balanceEl = document.getElementById('totalBalance');
+            if (balanceVisible) {
+                loadDashboard();
+            } else {
+                balanceEl.textContent = '••••••';
+            }
+        }
+
+        function logout() {
+            localStorage.removeItem('isLoggedIn');
+            localStorage.removeItem('user');
+            window.location.href = 'index.html';
+        }
+
+        function loadDashboard() {
+            const loadingContainer = document.getElementById('loadingContainer');
+            const dashboardContent = document.getElementById('dashboardContent');
+            const isLoggedIn = localStorage.getItem('isLoggedIn');
+            const userData = localStorage.getItem('user');
+
+            if (!isLoggedIn || !userData) {
+                window.location.href = 'login.html';
+                return;
+            }
+
+            loadingContainer.style.display = 'flex';
+
+            setTimeout(() => {
+                const user = JSON.parse(userData);
+                
+                // Update user name
+                document.getElementById('userName').textContent = user.name;
+
+                // Calculate portfolio value
+                const portfolioValue = user.portfolio.reduce((total, item) => {
+                    return total + (item.amount * item.price);
+                }, 0);
+
+                const totalValue = user.balance + portfolioValue;
+                const dayChange = portfolioValue * 0.05;
+
+                // Update balance display
+                document.getElementById('totalBalance').textContent = `$${totalValue.toFixed(2)}`;
+                document.getElementById('cashAmount').textContent = `$${user.balance.toFixed(2)}`;
+
+                // Update balance change
+                const balanceChangeEl = document.getElementById('balanceChange');
+                if (dayChange >= 0) {
+                    balanceChangeEl.className = 'balance-change positive';
+                    balanceChangeEl.innerHTML = `<p>+${dayChange.toFixed(2)}%</p><p class="label">Today</p>`;
+                } else {
+                    balanceChangeEl.className = 'balance-change negative';
+                    balanceChangeEl.innerHTML = `<p>${dayChange.toFixed(2)}%</p><p class="label">Today</p>`;
+                }
+
+                // Render portfolio
+                const portfolioGrid = document.getElementById('portfolioGrid');
+                if (user.portfolio.length > 0) {
+                    portfolioGrid.innerHTML = user.portfolio.map(item => {
+                        const itemValue = item.amount * item.price;
+                        const isGain = item.change >= 0;
+                        return `
+                            <div class="portfolio-item">
+                                <div class="portfolio-left">
+                                    <div class="portfolio-icon">${item.symbol[0]}</div>
+                                    <div class="portfolio-info">
+                                        <h3>${item.name}</h3>
+                                        <p>${item.amount.toFixed(4)} ${item.symbol}</p>
+                                    </div>
+                                </div>
+                                <div class="portfolio-right">
+                                    <div class="portfolio-value">$${itemValue.toFixed(2)}</div>
+                                    <div class="portfolio-change ${isGain ? 'positive' : 'negative'}">
+                                        ${isGain ? '📈' : '📉'} ${isGain ? '+' : ''}${item.change.toFixed(2)}%
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                    }).join('');
+                } else {
+                    portfolioGrid.innerHTML = `
+                        <div class="empty-portfolio">
+                            <p>No assets in your portfolio yet</p>
+                            <button class="btn btn-primary">➕ Buy Your First Asset</button>
+                        </div>
+                    `;
+                }
+
+                loadingContainer.style.display = 'none';
+                dashboardContent.style.display = 'block';
+            }, 500);
+        }
+
+        // Load dashboard on page load
+        window.addEventListener('load', loadDashboard);
+    </script>
+</body>
+</html>
